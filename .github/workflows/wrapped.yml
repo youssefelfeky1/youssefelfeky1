@@ -142,29 +142,29 @@ jobs:
                 1
               );
 
-              // Slide 1: Hero & Overview
+              // Slide 1: Hero & Overview (university line removed)
               const slide1 = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300">
-                              <rect width="920" height="300" rx="24" fill="#0d0f14"/>
-                              <rect x="16" y="16" width="560" height="268" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
-                              <text x="44" y="58" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#c8f53b">GITHUB WRAPPED • @${esc(u.toUpperCase())}</text>
-                              <text x="44" y="132" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#ffffff">Youssef\x27s 2026</text>
-                              <text x="44" y="188" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#c8f53b">Wrapped</text>
-                              <text x="44" y="242" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#d1d5db">Android Software Engineer · Kotlin &amp; Jetpack Compose</text>
+                <rect width="920" height="300" rx="24" fill="#0d0f14"/>
+                <rect x="16" y="16" width="560" height="268" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
+                <text x="44" y="58" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#c8f53b">GITHUB WRAPPED • @${esc(u.toUpperCase())}</text>
+                <text x="44" y="132" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#ffffff">Youssef\x27s 2026</text>
+                <text x="44" y="188" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#c8f53b">Wrapped</text>
+                <text x="44" y="242" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#d1d5db">Android Software Engineer · Kotlin &amp; Jetpack Compose</text>
 
-                              <rect x="592" y="16" width="312" height="126" rx="22" fill="#c8f53b"/>
-                              <text x="618" y="52" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">TOTAL CONTRIBUTIONS</text>
-                              <text x="618" y="114" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#0d0f14">${cal.totalContributions}</text>
-                            
-                              <rect x="592" y="158" width="148" height="126" rx="22" fill="#ff5ca8"/>
-                              <text x="612" y="192" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0d0f14">PRIMARY</text>
-                              <text x="612" y="242" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="900" fill="#0d0f14">Kotlin</text>
-                            
-                              <rect x="756" y="158" width="148" height="126" rx="22" fill="#5b6cff"/>
-                              <text x="776" y="192" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#ffffff">FOCUS</text>
-                              <text x="776" y="242" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="900" fill="#ffffff">Compose</text>
-                            </svg>`;
+                <rect x="592" y="16" width="312" height="126" rx="22" fill="#c8f53b"/>
+                <text x="618" y="52" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">TOTAL CONTRIBUTIONS</text>
+                <text x="618" y="114" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#0d0f14">${cal.totalContributions}</text>
 
-              // Slide 2: Streak & Daily Commits (84-day heatmap + 30-day daily commit bars)
+                <rect x="592" y="158" width="148" height="126" rx="22" fill="#ff5ca8"/>
+                <text x="612" y="192" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0d0f14">PRIMARY</text>
+                <text x="612" y="242" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="900" fill="#0d0f14">Kotlin</text>
+
+                <rect x="756" y="158" width="148" height="126" rx="22" fill="#5b6cff"/>
+                <text x="776" y="192" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#ffffff">FOCUS</text>
+                <text x="776" y="242" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="900" fill="#ffffff">Compose</text>
+              </svg>`;
+
+              // Slide 2: Streak & Daily Commits
               const recent84 = days.slice(-84);
               const heatmapCells = recent84
                 .map((d, i) => {
@@ -213,7 +213,7 @@ jobs:
                 <text x="256" y="254" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9ca3af">Last 30 days commits/day (peak ${max30}/day)</text>
               </svg>`;
 
-              // Slide 3: Cadence (Best Month & Weekday Breakdown)
+              // Slide 3: Cadence
               const monthBars = monthTotals
                 .map((val, i) => {
                   const h = val === 0 ? 6 : Math.max(12, Math.round((val / maxMonth) * 110));
@@ -251,7 +251,7 @@ jobs:
                 ${weekdayBars}
               </svg>`;
 
-              // Slide 4: Telemetry (Languages & Repository Metrics)
+              // Slide 4: Telemetry
               const langRows = topLangs
                 .map(([name, count], idx) => {
                   const pct = Math.round((count / totalLangRepos) * 100);
