@@ -12,10 +12,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
+      - uses: actions/checkout@v5
       - name: Fetch stats & render bento SVG
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -26,36 +23,109 @@ jobs:
             const fs = require("fs");
             async function run() {
               const u = process.env.USERNAME;
-              const headers = { Authorization: `Bearer ${process.env.GH_TOKEN}`, "User-Agent": "wrapped-bot" };
-              const q = `query($login:String!){ user(login:$login){ contributionsCollection{ contributionCalendar{ totalContributions weeks{ contributionDays{ contributionCount date } } } } repositories(first:100, ownerAffiliations:OWNER){ nodes{ stargazerCount primaryLanguage{ name } } } } }`;
-              const res = await fetch("https://api.github.com/graphql", { method:"POST", headers, body: JSON.stringify({ query: q, variables: { login: u } }) });
+              const headers = {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                "User-Agent": "wrapped-bot"
+              };
+              const q = `query($login:String!){
+                user(login:$login){
+                  contributionsCollection{
+                    contributionCalendar{
+                      totalContributions
+                      weeks{
+                        contributionDays{
+                          contributionCount
+                          date
+                        }
+                      }
+                    }
+                  }
+                  repositories(first:100, ownerAffiliations:OWNER){
+                    nodes{
+                      stargazerCount
+                      primaryLanguage{ name }
+                    }
+                  }
+                }
+              }`;
+              const res = await fetch("https://api.github.com/graphql", {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ query: q, variables: { login: u } })
+              });
               const json = await res.json();
               const cal = json.data.user.contributionsCollection.contributionCalendar;
               const days = cal.weeks.flatMap(w => w.contributionDays);
-              let best = 0, cur = 0;
-              for (const d of days) { cur = d.contributionCount > 0 ? cur + 1 : 0; if (cur > best) best = cur; }
+
+              let longest = 0, curRun = 0;
+              for (const d of days) {
+                curRun = d.contributionCount > 0 ? curRun + 1 : 0;
+                if (curRun > longest) longest = curRun;
+              }
+              let currentStreak = 0;
+              for (let i = days.length - 1; i >= 0; i--) {
+                if (days[i].contributionCount > 0) currentStreak++;
+                else if (i < days.length - 1) break;
+              }
+
+              const peakDay = days.reduce((best, d) =>
+                d.contributionCount > best.contributionCount ? d : best,
+                { contributionCount: 0, date: "N/A" }
+              );
+
               const repos = json.data.user.repositories.nodes;
               const stars = repos.reduce((a, r) => a + r.stargazerCount, 0);
               const langMap = {};
-              for (const r of repos) if (r.primaryLanguage) langMap[r.primaryLanguage.name] = (langMap[r.primaryLanguage.name] || 0) + 1;
-              const topLang = Object.entries(langMap).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Kotlin";
+              for (const r of repos) {
+                if (r.primaryLanguage) {
+                  langMap[r.primaryLanguage.name] = (langMap[r.primaryLanguage.name] || 0) + 1;
+                }
+              }
+              const topLang = Object.entries(langMap).sort((a, b) => b[1] - a[1])[0]?.[0] || "Kotlin";
+
               const monthCounts = Array(12).fill(0);
-              for (const d of days) monthCounts[new Date(d.date).getUTCMonth()] += d.contributionCount;
+              for (const d of days) {
+                monthCounts[new Date(d.date).getUTCMonth()] += d.contributionCount;
+              }
               const maxM = Math.max(...monthCounts, 1);
-              const bars = monthCounts.map((c,i) => {
-                const h = Math.max(8, Math.round((c/maxM)*64));
-                return `<rect x="${42 + i*38}" y="${195 - h}" width="24" height="${h}" rx="5" fill="#0d0f14" opacity="${c===maxM?1:0.45}"/>`;
+              const bars = monthCounts.map((c, i) => {
+                const h = Math.max(8, Math.round((c / maxM) * 64));
+                return `<rect x="${42 + i * 38}" y="${195 - h}" width="24" height="${h}" rx="5" fill="#0d0f14" opacity="${c === maxM ? 1 : 0.45}"/>`;
               }).join("");
-              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430">
-                <rect width="920" height="430" rx="24" fill="#0d0f14"/>
+
+              const recentDays = days.slice(-84);
+              const maxDaily = Math.max(...recentDays.map(d => d.contributionCount), 1);
+              const dayCells = recentDays.map((d, idx) => {
+                const col = Math.floor(idx / 7);
+                const row = idx % 7;
+                const x = 42 + col * 16;
+                const y = 486 + row * 16;
+                let fill = "#1e2430";
+                if (d.contributionCount >= 6) fill = "#c8f53b";
+                else if (d.contributionCount >= 3) fill = "#84cc16";
+                else if (d.contributionCount >= 1) fill = "#3f6212";
+                return `<rect x="${x}" y="${y}" width="12" height="12" rx="3" fill="${fill}"><title>${d.date}: ${d.contributionCount} commits</title></rect>`;
+              }).join("");
+
+              const last30 = days.slice(-30);
+              const sparkBars = last30.map((d, i) => {
+                const h = d.contributionCount === 0 ? 3 : Math.max(8, Math.round((d.contributionCount / maxDaily) * 86));
+                const x = 264 + i * 20;
+                const y = 598 - h;
+                const fill = d.contributionCount === maxDaily ? "#ff5ca8" : (d.contributionCount > 0 ? "#c8f53b" : "#262c3a");
+                return `<rect x="${x}" y="${y}" width="14" height="${h}" rx="3" fill="${fill}"><title>${d.date}: ${d.contributionCount} commits</title></rect>`;
+              }).join("");
+
+              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="656" viewBox="0 0 920 656">
+                <rect width="920" height="656" rx="24" fill="#0d0f14"/>
                 <rect x="16" y="16" width="530" height="215" rx="22" fill="#c8f53b"/>
                 <text x="42" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0d0f14">CONTRIBUTIONS</text>
                 <text x="42" y="122" font-family="Inter,Arial,sans-serif" font-size="64" font-weight="900" fill="#0d0f14">${cal.totalContributions}</text>
                 ${bars}
                 <rect x="562" y="16" width="342" height="215" rx="22" fill="#ff5ca8"/>
                 <text x="588" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0d0f14">LONGEST STREAK</text>
-                <text x="588" y="135" font-family="Inter,Arial,sans-serif" font-size="74" font-weight="900" fill="#0d0f14">${best}</text>
-                <text x="588" y="175" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#0d0f14">days in a row</text>
+                <text x="588" y="135" font-family="Inter,Arial,sans-serif" font-size="74" font-weight="900" fill="#0d0f14">${longest}</text>
+                <text x="588" y="175" font-family="Inter,Arial,sans-serif" font-size="20" font-weight="600" fill="#0d0f14">days · active ${currentStreak}d</text>
                 <rect x="16" y="247" width="286" height="167" rx="22" fill="#b8b5ff"/>
                 <text x="40" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">PRIMARY STACK</text>
                 <text x="40" y="352" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="900" fill="#0d0f14">Kotlin</text>
@@ -65,7 +135,15 @@ jobs:
                 <rect x="620" y="247" width="284" height="167" rx="22" fill="#1d4ed8"/>
                 <text x="644" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">STARS</text>
                 <text x="644" y="356" font-family="Inter,Arial,sans-serif" font-size="56" font-weight="900" fill="#ffffff">${stars}</text>
-                <text x="644" y="390" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#dbeafe">TOP REPO LANG: ${topLang.toUpperCase()}</text>
+                <text x="644" y="390" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#dbeafe">TOP LANG: ${topLang.toUpperCase()}</text>
+                <rect x="16" y="430" width="888" height="210" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
+                <text x="42" y="466" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#c8f53b">STREAK VIEW · 12-WEEK HEATMAP &amp; LAST 30 DAYS (COMMITS / DAY)</text>
+                <text x="878" y="466" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#9ca3af">PEAK: ${peakDay.contributionCount} (${peakDay.date})</text>
+                ${dayCells}
+                <line x1="252" y1="486" x2="252" y2="604" stroke="#262c3a" stroke-width="1.5"/>
+                ${sparkBars}
+                <text x="42" y="625" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9ca3af">84d grid</text>
+                <text x="264" y="625" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9ca3af">30d daily bars (max ${maxDaily}/day)</text>
               </svg>`;
               fs.writeFileSync("assets/wrapped-2026.svg", svg);
             }
