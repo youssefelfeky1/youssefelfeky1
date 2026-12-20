@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430">
+      <rect width="920" height="430" rx="24" fill="#0d0f14"/>
+      <rect x="16" y="16" width="530" height="215" rx="22" fill="#c8f53b"/>
+      <text x="42" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0d0f14">CONTRIBUTIONS</text>
+      <text x="42" y="122" font-family="Inter,Arial,sans-serif" font-size="64" font-weight="900" fill="#0d0f14">23</text>
+      <rect x="42" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="80" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="118" y="181" width="24" height="14" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="156" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="194" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="232" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="270" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="308" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="346" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="384" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="422" y="187" width="24" height="8" rx="5" fill="#0d0f14" opacity="0.45"/><rect x="460" y="131" width="24" height="64" rx="5" fill="#0d0f14" opacity="1"/>
+      <rect x="562" y="16" width="342" height="215" rx="22" fill="#ff5ca8"/>
+      <text x="588" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0d0f14">LONGEST STREAK</text>
+      <text x="588" y="135" font-family="Inter,Arial,sans-serif" font-size="74" font-weight="900" fill="#0d0f14">6</text>
+      <text x="588" y="175" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#0d0f14">days in a row</text>
+      <rect x="16" y="247" width="286" height="167" rx="22" fill="#b8b5ff"/>
+      <text x="40" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">PRIMARY STACK</text>
+      <text x="40" y="352" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="900" fill="#0d0f14">Kotlin</text>
+      <rect x="318" y="247" width="286" height="167" rx="22" fill="#ff5c1c"/>
+      <text x="342" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">FOCUS</text>
+      <text x="342" y="352" font-family="Inter,Arial,sans-serif" font-size="40" font-weight="900" fill="#0d0f14">Compose</text>
+      <rect x="620" y="247" width="284" height="167" rx="22" fill="#1d4ed8"/>
+      <text x="644" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">STARS</text>
+      <text x="644" y="356" font-family="Inter,Arial,sans-serif" font-size="56" font-weight="900" fill="#ffffff">25</text>
+      <text x="644" y="390" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#dbeafe">TOP REPO LANG: KOTLIN</text>
+    </svg>
