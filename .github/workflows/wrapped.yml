@@ -2,8 +2,8 @@ name: Generate GitHub Wrapped Bento
 
 on:
   schedule:
-    - cron: "0 6 * * 1"
-  workflow_dispatch:
+    - cron: "0 6 * * *"
+  workflow_dispatch: null
 
 permissions:
   contents: write
