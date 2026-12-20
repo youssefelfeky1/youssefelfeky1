@@ -1,13 +1,5 @@
 <div align="center">
 
-<p><code>GITHUB WRAPPED • @YOUSSEFELFEKY1</code></p>
-<h1>Youssef's 2026 Wrapped</h1>
-<p><strong>Android Software Engineer</strong> · Kotlin, Jetpack Compose &amp; Clean Architecture · Egypt</p>
-
-<a href="https://github.com/youssefelfeky1">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=19&pause=1200&color=C8F53B&center=true&vCenter=true&width=640&lines=ANDROID+SOFTWARE+ENGINEER+%C2%B7+EGYPT;KOTLIN+%7C+JETPACK+COMPOSE+%7C+CLEAN+ARCHITECTURE;B.ENG.+COMPUTER+ENGINEERING+%40+TANTA+UNIVERSITY" alt="Role badge" />
-</a>
-
 <p>
   <a href="https://linkedin.com/in/youssef-elfeky100"><img src="https://img.shields.io/badge/LinkedIn-111318?style=for-the-badge&logo=linkedin&logoColor=c8f53b" alt="LinkedIn" /></a>
   <a href="https://github.com/youssefelfeky1"><img src="https://img.shields.io/badge/GitHub-111318?style=for-the-badge&logo=github&logoColor=ff4fa3" alt="GitHub" /></a>
