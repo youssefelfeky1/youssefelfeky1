@@ -12,11 +12,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-      - name: Fetch stats & render bento SVG
+      - uses: actions/checkout@v5
+      - name: Fetch stats & render 4 Wrapped SVG slides
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: youssefelfeky1
@@ -24,57 +21,292 @@ jobs:
           mkdir -p assets
           node -e '
             const fs = require("fs");
+
+            const esc = (s) =>
+              String(s)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+
             async function run() {
               const u = process.env.USERNAME;
-              const headers = { Authorization: `Bearer ${process.env.GH_TOKEN}`, "User-Agent": "wrapped-bot" };
-              const q = `query($login:String!){ user(login:$login){ contributionsCollection{ contributionCalendar{ totalContributions weeks{ contributionDays{ contributionCount date } } } } repositories(first:100, ownerAffiliations:OWNER){ nodes{ stargazerCount primaryLanguage{ name } } } } }`;
-              const res = await fetch("https://api.github.com/graphql", { method:"POST", headers, body: JSON.stringify({ query: q, variables: { login: u } }) });
+              const headers = {
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                "User-Agent": "wrapped-bot"
+              };
+
+              const query = `query($login:String!){
+                user(login:$login){
+                  contributionsCollection{
+                    contributionCalendar{
+                      totalContributions
+                      weeks{
+                        contributionDays{
+                          contributionCount
+                          date
+                          weekday
+                        }
+                      }
+                    }
+                  }
+                  repositories(first:100, ownerAffiliations:OWNER){
+                    nodes{
+                      name
+                      isPrivate
+                      stargazerCount
+                      forkCount
+                      primaryLanguage{ name }
+                    }
+                  }
+                }
+              }`;
+
+              const res = await fetch("https://api.github.com/graphql", {
+                method: "POST",
+                headers,
+                body: JSON.stringify({ query, variables: { login: u } })
+              });
               const json = await res.json();
-              const cal = json.data.user.contributionsCollection.contributionCalendar;
-              const days = cal.weeks.flatMap(w => w.contributionDays);
-              let best = 0, cur = 0;
-              for (const d of days) { cur = d.contributionCount > 0 ? cur + 1 : 0; if (cur > best) best = cur; }
-              const repos = json.data.user.repositories.nodes;
-              const stars = repos.reduce((a, r) => a + r.stargazerCount, 0);
-              const langMap = {};
-              for (const r of repos) if (r.primaryLanguage) langMap[r.primaryLanguage.name] = (langMap[r.primaryLanguage.name] || 0) + 1;
-              const topLang = Object.entries(langMap).sort((a,b)=>b[1]-a[1])[0]?.[0] || "Kotlin";
-              const monthCounts = Array(12).fill(0);
-              for (const d of days) monthCounts[new Date(d.date).getUTCMonth()] += d.contributionCount;
-              const maxM = Math.max(...monthCounts, 1);
-              const bars = monthCounts.map((c,i) => {
-                const h = Math.max(8, Math.round((c/maxM)*64));
-                return `<rect x="${42 + i*38}" y="${195 - h}" width="24" height="${h}" rx="5" fill="#0d0f14" opacity="${c===maxM?1:0.45}"/>`;
-              }).join("");
-              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430">
-                <rect width="920" height="430" rx="24" fill="#0d0f14"/>
-                <rect x="16" y="16" width="530" height="215" rx="22" fill="#c8f53b"/>
-                <text x="42" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0d0f14">CONTRIBUTIONS</text>
-                <text x="42" y="122" font-family="Inter,Arial,sans-serif" font-size="64" font-weight="900" fill="#0d0f14">${cal.totalContributions}</text>
-                ${bars}
-                <rect x="562" y="16" width="342" height="215" rx="22" fill="#ff5ca8"/>
-                <text x="588" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#0d0f14">LONGEST STREAK</text>
-                <text x="588" y="135" font-family="Inter,Arial,sans-serif" font-size="74" font-weight="900" fill="#0d0f14">${best}</text>
-                <text x="588" y="175" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="600" fill="#0d0f14">days in a row</text>
-                <rect x="16" y="247" width="286" height="167" rx="22" fill="#b8b5ff"/>
-                <text x="40" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">PRIMARY STACK</text>
-                <text x="40" y="352" font-family="Inter,Arial,sans-serif" font-size="42" font-weight="900" fill="#0d0f14">Kotlin</text>
-                <rect x="318" y="247" width="286" height="167" rx="22" fill="#ff5c1c"/>
-                <text x="342" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">FOCUS</text>
-                <text x="342" y="352" font-family="Inter,Arial,sans-serif" font-size="40" font-weight="900" fill="#0d0f14">Compose</text>
-                <rect x="620" y="247" width="284" height="167" rx="22" fill="#1d4ed8"/>
-                <text x="644" y="286" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff">STARS</text>
-                <text x="644" y="356" font-family="Inter,Arial,sans-serif" font-size="56" font-weight="900" fill="#ffffff">${stars}</text>
-                <text x="644" y="390" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#dbeafe">TOP REPO LANG: ${topLang.toUpperCase()}</text>
+              if (json.errors) {
+                throw new Error("GraphQL error: " + JSON.stringify(json.errors));
+              }
+
+              const user = json.data.user;
+              const cal = user.contributionsCollection.contributionCalendar;
+              const days = cal.weeks.flatMap((w) => w.contributionDays);
+
+              // Streaks
+              let longestStreak = 0;
+              let runLen = 0;
+              for (const d of days) {
+                runLen = d.contributionCount > 0 ? runLen + 1 : 0;
+                if (runLen > longestStreak) longestStreak = runLen;
+              }
+              let currentStreak = 0;
+              for (let i = days.length - 1; i >= 0; i--) {
+                if (days[i].contributionCount > 0) currentStreak++;
+                else if (i < days.length - 1) break;
+              }
+
+              // Peak day
+              const peakDay = days.reduce(
+                (best, d) => (d.contributionCount > best.contributionCount ? d : best),
+                { contributionCount: 0, date: "N/A" }
+              );
+
+              // Month totals
+              const monthNames = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+              const monthTotals = Array(12).fill(0);
+              for (const d of days) {
+                const m = new Date(d.date + "T00:00:00Z").getUTCMonth();
+                monthTotals[m] += d.contributionCount;
+              }
+              const bestMonthIdx = monthTotals.reduce(
+                (bestIdx, val, idx) => (val > monthTotals[bestIdx] ? idx : bestIdx),
+                0
+              );
+              const maxMonth = Math.max(...monthTotals, 1);
+
+              // Weekday totals
+              const dayLabels = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+              const weekdayTotals = Array(7).fill(0);
+              for (const d of days) {
+                weekdayTotals[d.weekday] += d.contributionCount;
+              }
+              const bestWeekdayIdx = weekdayTotals.reduce(
+                (bestIdx, val, idx) => (val > weekdayTotals[bestIdx] ? idx : bestIdx),
+                0
+              );
+              const maxWeekday = Math.max(...weekdayTotals, 1);
+
+              // Repo & language telemetry
+              const repos = user.repositories.nodes;
+              const publicRepos = repos.filter((r) => !r.isPrivate).length;
+              const totalStars = repos.reduce((acc, r) => acc + r.stargazerCount, 0);
+              const totalForks = repos.reduce((acc, r) => acc + r.forkCount, 0);
+
+              const langCounts = {};
+              for (const r of repos) {
+                if (r.primaryLanguage && r.primaryLanguage.name) {
+                  const k = r.primaryLanguage.name;
+                  langCounts[k] = (langCounts[k] || 0) + 1;
+                }
+              }
+              const topLangs = Object.entries(langCounts)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 4);
+              const topLang = topLangs[0]?.[0] || "Kotlin";
+              const totalLangRepos = Math.max(
+                topLangs.reduce((acc, [, c]) => acc + c, 0),
+                1
+              );
+
+              // Slide 1: Hero & Overview
+              const slide1 = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300">
+                <rect width="920" height="300" rx="24" fill="#0d0f14"/>
+                <rect x="16" y="16" width="560" height="268" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
+                <text x="44" y="58" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#c8f53b">GITHUB WRAPPED • @${esc(u.toUpperCase())}</text>
+                <text x="44" y="128" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#ffffff">Youssef\x27s 2026</text>
+                <text x="44" y="182" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#c8f53b">Wrapped</text>
+                <text x="44" y="226" font-family="Inter,Arial,sans-serif" font-size="17" font-weight="600" fill="#d1d5db">Android Software Engineer · Kotlin &amp; Jetpack Compose</text>
+                <text x="44" y="256" font-family="Inter,Arial,sans-serif" font-size="14" fill="#9ca3af">Tanta University · 80.59% Honors · Egypt</text>
+
+                <rect x="592" y="16" width="312" height="126" rx="22" fill="#c8f53b"/>
+                <text x="618" y="52" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">TOTAL CONTRIBUTIONS</text>
+                <text x="618" y="114" font-family="Inter,Arial,sans-serif" font-size="54" font-weight="900" fill="#0d0f14">${cal.totalContributions}</text>
+
+                <rect x="592" y="158" width="148" height="126" rx="22" fill="#ff5ca8"/>
+                <text x="612" y="192" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0d0f14">PRIMARY</text>
+                <text x="612" y="242" font-family="Inter,Arial,sans-serif" font-size="28" font-weight="900" fill="#0d0f14">Kotlin</text>
+
+                <rect x="756" y="158" width="148" height="126" rx="22" fill="#5b6cff"/>
+                <text x="776" y="192" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#ffffff">FOCUS</text>
+                <text x="776" y="242" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="900" fill="#ffffff">Compose</text>
               </svg>`;
-              fs.writeFileSync("assets/wrapped-2026.svg", svg);
+
+              // Slide 2: Streak & Daily Commits (84-day heatmap + 30-day daily commit bars)
+              const recent84 = days.slice(-84);
+              const heatmapCells = recent84
+                .map((d, i) => {
+                  const col = Math.floor(i / 7);
+                  const row = i % 7;
+                  const x = 44 + col * 16;
+                  const y = 92 + row * 18;
+                  let fill = "#1e2430";
+                  if (d.contributionCount >= 6) fill = "#c8f53b";
+                  else if (d.contributionCount >= 3) fill = "#84cc16";
+                  else if (d.contributionCount >= 1) fill = "#3f6212";
+                  return `<rect x="${x}" y="${y}" width="12" height="14" rx="3" fill="${fill}"/>`;
+                })
+                .join("");
+
+              const last30 = days.slice(-30);
+              const max30 = Math.max(...last30.map((d) => d.contributionCount), 1);
+              const bars30 = last30
+                .map((d, i) => {
+                  const h = d.contributionCount === 0 ? 4 : Math.max(10, Math.round((d.contributionCount / max30) * 116));
+                  const x = 256 + i * 21;
+                  const y = 216 - h;
+                  const fill =
+                    d.contributionCount === max30
+                      ? "#ff5ca8"
+                      : d.contributionCount > 0
+                        ? "#c8f53b"
+                        : "#262c3a";
+                  const label = d.contributionCount > 0 ? String(d.contributionCount) : "";
+                  return `
+                    <rect x="${x}" y="${y}" width="15" height="${h}" rx="3" fill="${fill}"/>
+                    ${label ? `<text x="${x + 7.5}" y="${y - 5}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="9" font-weight="700" fill="#e5e7eb">${label}</text>` : ""}
+                  `;
+                })
+                .join("");
+
+              const slide2 = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300">
+                <rect width="920" height="300" rx="24" fill="#0d0f14"/>
+                <rect x="16" y="16" width="888" height="268" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
+                <text x="44" y="56" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#c8f53b">SLIDE 02 · STREAK &amp; DAILY COMMITS</text>
+                <text x="876" y="56" text-anchor="end" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="600" fill="#d1d5db">LONGEST: ${longestStreak}d · ACTIVE: ${currentStreak}d · PEAK: ${peakDay.contributionCount} (${esc(peakDay.date)})</text>
+                ${heatmapCells}
+                <line x1="242" y1="88" x2="242" y2="228" stroke="#262c3a" stroke-width="1.5"/>
+                ${bars30}
+                <text x="44" y="254" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9ca3af">Last 84 days heatmap</text>
+                <text x="256" y="254" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9ca3af">Last 30 days commits/day (peak ${max30}/day)</text>
+              </svg>`;
+
+              // Slide 3: Cadence (Best Month & Weekday Breakdown)
+              const monthBars = monthTotals
+                .map((val, i) => {
+                  const h = val === 0 ? 6 : Math.max(12, Math.round((val / maxMonth) * 110));
+                  const x = 44 + i * 36;
+                  const y = 206 - h;
+                  const fill = i === bestMonthIdx ? "#0d0f14" : "#374151";
+                  return `
+                    <rect x="${x}" y="${y}" width="24" height="${h}" rx="5" fill="${fill}"/>
+                    <text x="${x + 12}" y="226" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700" fill="#0d0f14">${monthNames[i]}</text>
+                  `;
+                })
+                .join("");
+
+              const weekdayBars = weekdayTotals
+                .map((val, i) => {
+                  const h = val === 0 ? 6 : Math.max(12, Math.round((val / maxWeekday) * 110));
+                  const x = 516 + i * 52;
+                  const y = 206 - h;
+                  const fill = i === bestWeekdayIdx ? "#ff5ca8" : "#5b6cff";
+                  return `
+                    <rect x="${x}" y="${y}" width="36" height="${h}" rx="6" fill="${fill}"/>
+                    <text x="${x + 18}" y="226" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700" fill="#e5e7eb">${dayLabels[i]}</text>
+                  `;
+                })
+                .join("");
+
+              const slide3 = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300">
+                <rect width="920" height="300" rx="24" fill="#0d0f14"/>
+                <rect x="16" y="16" width="464" height="268" rx="22" fill="#b8b5ff"/>
+                <text x="44" y="56" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#0d0f14">BEST MONTH · ${monthNames[bestMonthIdx]} (${monthTotals[bestMonthIdx]} COMMITS)</text>
+                ${monthBars}
+
+                <rect x="496" y="16" width="408" height="268" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
+                <text x="522" y="56" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#ff5c1c">PEAK WEEKDAY · ${dayLabels[bestWeekdayIdx]} (${weekdayTotals[bestWeekdayIdx]} COMMITS)</text>
+                ${weekdayBars}
+              </svg>`;
+
+              // Slide 4: Telemetry (Languages & Repository Metrics)
+              const langRows = topLangs
+                .map(([name, count], idx) => {
+                  const pct = Math.round((count / totalLangRepos) * 100);
+                  const w = Math.max(24, Math.round((count / totalLangRepos) * 380));
+                  const y = 96 + idx * 42;
+                  const colors = ["#c8f53b", "#ff5ca8", "#5b6cff", "#ff5c1c"];
+                  return `
+                    <text x="44" y="${y + 14}" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#ffffff">${esc(name)}</text>
+                    <rect x="170" y="${y}" width="${w}" height="20" rx="6" fill="${colors[idx % colors.length]}"/>
+                    <text x="${182 + w}" y="${y + 15}" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700" fill="#d1d5db">${count} repo${count === 1 ? "" : "s"} (${pct}%)</text>
+                  `;
+                })
+                .join("");
+
+              const slide4 = `<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300">
+                <rect width="920" height="300" rx="24" fill="#0d0f14"/>
+                <rect x="16" y="16" width="588" height="268" rx="22" fill="#141821" stroke="#262c3a" stroke-width="1.5"/>
+                <text x="44" y="58" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700" fill="#5b6cff">SLIDE 04 · LANGUAGE DISTRIBUTION</text>
+                ${langRows || `<text x="44" y="130" font-family="Inter,Arial,sans-serif" font-size="16" fill="#9ca3af">Top language: ${esc(topLang)}</text>`}
+
+                <rect x="620" y="16" width="284" height="82" rx="18" fill="#ff5c1c"/>
+                <text x="644" y="46" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0d0f14">PUBLIC REPOS</text>
+                <text x="644" y="82" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="900" fill="#0d0f14">${publicRepos}</text>
+
+                <rect x="620" y="109" width="284" height="82" rx="18" fill="#1d4ed8"/>
+                <text x="644" y="139" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#dbeafe">TOTAL STARS</text>
+                <text x="644" y="175" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="900" fill="#ffffff">${totalStars}</text>
+
+                <rect x="620" y="202" width="284" height="82" rx="18" fill="#c8f53b"/>
+                <text x="644" y="232" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700" fill="#0d0f14">TOTAL FORKS</text>
+                <text x="644" y="268" font-family="Inter,Arial,sans-serif" font-size="32" font-weight="900" fill="#0d0f14">${totalForks}</text>
+              </svg>`;
+
+              fs.writeFileSync("assets/slide-1-hero.svg", slide1);
+              fs.writeFileSync("assets/slide-2-streak.svg", slide2);
+              fs.writeFileSync("assets/slide-3-cadence.svg", slide3);
+              fs.writeFileSync("assets/slide-4-telemetry.svg", slide4);
             }
-            run();
+
+            run().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
           '
-      - name: Commit updated SVG
+      - name: Commit updated SVG slides
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/wrapped-2026.svg
-          git diff --staged --quiet || git commit -m "chore: update GitHub Wrapped bento SVG"
+          git add assets/slide-1-hero.svg assets/slide-2-streak.svg assets/slide-3-cadence.svg assets/slide-4-telemetry.svg
+          git diff --staged --quiet || git commit -m "chore: update GitHub Wrapped SVG slides"
+          for attempt in 1 2 3; do
+            if git push; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
           git push
