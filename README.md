@@ -24,7 +24,6 @@
 <!-- FALLBACK / LIVE TELEMETRY STRIP -->
 <p>
   <img src="https://komarev.com/ghpvc/?username=youssefelfeky1&label=PROFILE+VIEWS&color=c8f53b&style=for-the-badge&labelColor=111318" alt="Profile views" />
-  <img src="https://img.shields.io/badge/DEGREE-80.59%25%20HONORS-ff4fa3?style=for-the-badge&labelColor=111318" alt="Degree" />
   <img src="https://img.shields.io/badge/STACK-KOTLIN%20%7C%20COMPOSE-5b6cff?style=for-the-badge&labelColor=111318" alt="Stack" />
   <img src="https://img.shields.io/badge/STATUS-OPEN%20TO%20WORK-ff5c1c?style=for-the-badge&labelColor=111318" alt="Status" />
 </p>
