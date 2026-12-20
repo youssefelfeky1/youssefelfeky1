@@ -42,14 +42,63 @@
 </div>
 
 ---
+<details open>
+<summary><b>Tech stack</b></summary>
+<br>
 
-### Bento Snapshot
+<details open>
+<summary><b>🧩 Languages</b></summary>
+<br>
 
-| Module | Details |
-| :--- | :--- |
-| **Education** | Bachelor in Computer Engineering &amp; Automatic Control, Faculty of Engineering, Tanta University (2020–2025) · **Very Good with Honors (80.59%)** |
-| **Core Stack** | `Kotlin` `Java` `Jetpack Compose` `Android SDK` `Coroutines` `Hilt` `Retrofit` `Room` `CameraX` `Google Maps SDK` `Firebase` |
-| **Systems &amp; Tools** | `Python` `C++` `SQL` `XML` `Git` `GitHub` · Clean Architecture, Modularization, MVVM, Multithreading, Design Patterns, Agile |
-| **Languages** | Arabic (Native) · English (Professional Working Proficiency) |
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![SQL](https://img.shields.io/badge/SQL-4479A1?style=for-the-badge&logo=postgresql&logoColor=white)
+![XML](https://img.shields.io/badge/XML-FF6600?style=for-the-badge&logo=xml&logoColor=white)
 
----
+</details>
+
+<details open>
+<summary><b>🛠️ Frameworks & Libraries</b></summary>
+<br>
+
+![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)
+![Android](https://img.shields.io/badge/Android_SDK-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Hilt](https://img.shields.io/badge/Hilt-00838F?style=for-the-badge&logo=android&logoColor=white)
+![Retrofit](https://img.shields.io/badge/Retrofit-009688?style=for-the-badge&logo=android&logoColor=white)
+![CameraX](https://img.shields.io/badge/CameraX-111318?style=for-the-badge&logo=android&logoColor=c8f53b)
+![Google Maps](https://img.shields.io/badge/Google_Maps_SDK-4285F4?style=for-the-badge&logo=googlemaps&logoColor=white)
+
+</details>
+
+<details open>
+<summary><b>🗄️ Databases & Infrastructure</b></summary>
+<br>
+
+![SQLite](https://img.shields.io/badge/Room_/_SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black)
+
+</details>
+
+<details open>
+<summary><b>🧰 Tools & Others</b></summary>
+<br>
+
+![Android Studio](https://img.shields.io/badge/Android_Studio-3DDC84?style=for-the-badge&logo=android-studio&logoColor=white)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![Postman](https://img.shields.io/badge/Postman-FF6C37?style=for-the-badge&logo=postman&logoColor=white)
+![Jira](https://img.shields.io/badge/Jira-0052CC?style=for-the-badge&logo=jira&logoColor=white)
+
+</details>
+
+</details>
+
+<br />
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=youssefelfeky1&style=flat-square&color=121212&label=profile+views" alt="Profile views" />
+  <br />
+  <sub>Wrapped cards refresh via GitHub Actions.</sub>
+</p>
