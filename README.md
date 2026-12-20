@@ -53,9 +53,3 @@
 | **Languages** | Arabic (Native) · English (Professional Working Proficiency) |
 
 ---
-
-### Experience Highlights
-
-* **Former IT Engineer (Military Service — Soldier)** · *Egyptian Armed Forces (Dec 2025 – Dec 2026, Nasr City, Egypt)* — Managed user accounts, permissions, and security groups in Active Directory; configured and joined PCs to the Windows domain; handled daily workstation and network support.
-* **Android Engineer Intern** · *Banque Misr (Jul 2024 – Aug 2024, New Cairo, Egypt)* — Built Android apps with Kotlin and Jetpack Compose using Retrofit, Room.
-* **Software Engineer Intern** · *EFG Hermes Holding (Jul 2023 – Aug 2023, Smart Village, Egypt)* — Built Flutter/Dart UI components for EFG Hermes One app.
